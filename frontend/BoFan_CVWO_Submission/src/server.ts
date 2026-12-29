@@ -8,7 +8,7 @@ export function isStringArr(value: unknown): value is string[] {
     return Array.isArray(value) && value.every((element) => {return typeof element === "string"})
 }
 
-export async function getJSON(path:string): Promise<postData> {
+export async function getJSON(path: string): Promise<postData> {
     const url = new URL(LOCALHOST+path)
     try {
         const response = await fetch(url)
@@ -16,6 +16,25 @@ export async function getJSON(path:string): Promise<postData> {
         return jsonData
     } catch (error) {
         console.error(error)
+        return null
+    }
+}
+
+export async function postJSON(path : string, data: postData): Promise<postData> {
+    const url = new URL(LOCALHOST + path)
+    const payload = {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data)
+    }
+    try {
+        const response = await fetch(url, payload)
+        const jsonData = await response.json()
+        return jsonData
+    } catch (error){
+        console.error(error);
         return null
     }
 }

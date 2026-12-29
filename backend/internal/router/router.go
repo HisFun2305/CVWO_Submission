@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 
+	"github.com/BoFan_CVWO_Submission/backend/internal/makepost"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/cors"
 )
@@ -27,6 +28,8 @@ func Setup() chi.Router {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(topics)
 	})
+
+	r.Post("/post_form", makepost.MakePost)
 
 	return r
 }

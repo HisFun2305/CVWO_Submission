@@ -1,0 +1,32 @@
+package router
+
+import (
+	"encoding/json"
+	"net/http"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/cors"
+)
+
+type postData map[string][]string
+
+var FRONTENDORIGINS = []string{"http://localhost:3000*"}
+
+func Setup() chi.Router {
+
+	r := chi.NewRouter()
+
+	r.Use(cors.Handler(cors.Options{
+		AllowedOrigins: FRONTENDORIGINS,
+		AllowedMethods: []string{"GET", "POST", "DELETE"},
+    	AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type"},
+	}))
+
+	r.Get("/topics", func(w http.ResponseWriter, req *http.Request) {
+		topics := postData{string("topics"): []string{"Anime", "Movies", "Books", "Homework"}}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(topics)
+	})
+
+	return r
+}

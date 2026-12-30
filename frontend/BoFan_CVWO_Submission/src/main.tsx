@@ -2,14 +2,19 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Routes, Route } from "react-router";
 import './index.css'
+import Header from './Header.tsx';
 import Topiclist from './App.tsx'
 import PostForm from './PostForm.tsx';
+import Posts from './Posts.tsx';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <Routes>
-        <Route path='/' element={<Topiclist />} />
+        <Route element={< Header />}>
+          <Route path='/' element={<Topiclist />}></Route>
+          <Route path='/posts/:topic_name' element={<Posts />}></Route>
+        </Route>
         <Route path='/post_form' element={<PostForm />}></Route>
       </Routes>
     </BrowserRouter>

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react"
 import { getJSON, isStringArr } from "./server.ts"
+import { Link } from "react-router";
 
 export default function Topiclist() {
   const strings: string[] = [];
@@ -13,5 +14,5 @@ export default function Topiclist() {
     };
     populateTopics() 
 }, [setResponse])
-  return <div>{response.map((topic) => <div key={topic}>{topic}</div>)}</div>
+  return <div>{response.map((topic) => <Link to={"posts/" + topic}><div key={topic}>{topic}</div></Link> )}</div>
 }

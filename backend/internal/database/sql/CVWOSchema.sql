@@ -1,5 +1,6 @@
 CREATE TABLE IF NOT EXISTS users (
-    userid		varchar(16) PRIMARY KEY,
+    userid		UUID PRIMARY KEY
+        DEFAULT gen_random_uuid(),
     username	varchar(32) UNIQUE NOT NULL,
     passwd_hash	TEXT NOT NULL,
     is_admin    SMALLINT,
@@ -17,16 +18,17 @@ CREATE TABLE IF NOT EXISTS topicadmins (
     topic_name  varchar(32) NOT NULL
         REFERENCES topics(topic_name)
         ON DELETE CASCADE,
-    userid      varchar(16) NOT NULL
+    userid      UUID NOT NULL
         REFERENCES users(userid)
         ON DELETE CASCADE,
     PRIMARY KEY (topic_name, userid)
 );
 
 CREATE TABLE IF NOT EXISTS posts (
-    postid      varchar(16) PRIMARY KEY,
+    postid      UUID PRIMARY KEY
+        DEFAULT gen_random_uuid(),
     title       varchar(32) NOT NULL,
-    author      varchar(16)
+    author      UUID
         REFERENCES users(userid)
         ON DELETE SET NULL,  -- null if author does not exist; should handle appropriately
     body        TEXT NOT NULL,
@@ -35,14 +37,15 @@ CREATE TABLE IF NOT EXISTS posts (
 );
 
 CREATE TABLE IF NOT EXISTS comments (
-    commentid   varchar(16) PRIMARY KEY,
-    author      varchar(16)
+    commentid   UUID PRIMARY KEY
+        DEFAULT gen_random_uuid(),
+    author      UUID
         REFERENCES users(userid)
         ON DELETE SET NULL,  -- null if author does not exist; should handle appropriately
-    postid      varchar(16) NOT NULL
+    postid      UUID NOT NULL
         REFERENCES posts(postid)
         ON DELETE CASCADE,
-    parent      varchar(16)
+    parent      UUID
         REFERENCES comments(commentid), -- a deleted comment retains its row, just without a body
     body        TEXT,
     create_time TIMESTAMPTZ

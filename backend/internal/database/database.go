@@ -3,33 +3,30 @@ package database
 import (
 	"context"
 	"fmt"
-	"os"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/joho/godotenv"
+	"github.com/BoFan_CVWO_Submission/backend/internal/types"
+    "github.com/BoFan_CVWO_Submission/backend/internal/env_values"
 )
 import _ "embed"
 
 //go:embed sql/CVWOSchema.sql
 var schema []byte
 
+var conn *pgx.Conn
+
 func Database() {
-
-	err := godotenv.Load()
-	if err != nil {
-		panic(err)
-	}
-
 	var db_context = context.Background()
 	var db_url = fmt.Sprintf(
 		"postgres://%s:%s@%s:%s/%s", 
-		os.Getenv("PGUSER"), 
-		os.Getenv("PGUSER_PASSWORD"),
-		os.Getenv("HOST"),
-		os.Getenv("DB_PORT"),
-		os.Getenv("DB_NAME"),
+		env_values.PGUSER, 
+		env_values.PGUSER_PASSWORD,
+		env_values.HOST,
+		env_values.DB_PORT,
+		env_values.DB_NAME,
 	)
-	conn, err := pgx.Connect2(db_context, db_url, pgx.ConnectOptions2{})
+	var err error
+	conn, err = pgx.Connect2(db_context, db_url, pgx.ConnectOptions2{})
 
 	if err != nil {
 		panic(err)
@@ -40,6 +37,22 @@ func Database() {
 	if err != nil {
 		panic(err)
 	}
+}
 
-	defer conn.Close(db_context)
+func DBClose() {
+	defer conn.Close(context.Background()) // trigger this on any panic
+}
+
+func InsertUser(userdata types.User) error {
+	query := "INSERT INTO users (username, passwd_hash, is_admin, time_reg)	VALUES ($1, $2, $3, $4)"
+	_, err := conn.Exec(context.Background(), query,
+		userdata.Username,
+		userdata.Password,
+		0,
+		userdata.Time_reg,
+	)
+	if err != nil{
+		return err
+	}
+	return nil
 }

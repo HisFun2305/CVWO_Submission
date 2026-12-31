@@ -6,6 +6,7 @@ import Header from './Header.tsx';
 import Topiclist from './App.tsx'
 import PostForm from './PostForm.tsx';
 import Posts from './Posts.tsx';
+import Register from './Register.tsx';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -16,6 +17,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path='/posts/:topic_name' element={<Posts />}></Route>
         </Route>
         <Route path='/post_form' element={<PostForm />}></Route>
+        <Route path='/register' element={<Register />} />
       </Routes>
     </BrowserRouter>
   </StrictMode>,

@@ -8,13 +8,15 @@ import (
 
 // To-Do: error types
 
+// TO-DO: move this to the types file
 type PostData struct {
 	Title string `json:"title"`
 	Author string `json:"author"`
 	Body string `json:"body"`
 }
 
-// pre-proccessing of recieved data
+// pre-proccessing of recieved data. Decode in render.Bind() already 
+// settles decoding into the custom struct
 func (p *PostData) Bind(r *http.Request) error {
 	return nil
 }
@@ -28,7 +30,7 @@ func MakePost(w http.ResponseWriter, req *http.Request) {
 	var postdata PostData
 	
 	if err := render.Bind(req, &postdata); err != nil {
-		http.Error(w, err.Error(), 400)
+		http.Error(w, err.Error(), http.StatusBadRequest)
 	}
 
 	// db update code eventually goes here

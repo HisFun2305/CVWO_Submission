@@ -1,7 +1,7 @@
 const LOCALHOST = "http://localhost:8080/"
 
 export type postData = null | {
-    [key: string]: string | string[];
+    [key: string]: any;
 }
 
 export function isStringArr(value: unknown): value is string[] {
@@ -20,7 +20,8 @@ export async function getJSON(path: string): Promise<postData> {
     }
 }
 
-export async function postJSON(path : string, data: postData): Promise<postData> {
+export async function postJSON(path : string, data: postData): Promise<postData | Error>
+ {
     const url = new URL(LOCALHOST + path)
     const payload = {
         method: "POST",
@@ -34,7 +35,6 @@ export async function postJSON(path : string, data: postData): Promise<postData>
         const jsonData = await response.json()
         return jsonData
     } catch (error){
-        console.error(error);
-        return null
+        return new Error(String(error))
     }
 }

@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"net/http"
 
+	"github.com/BoFan_CVWO_Submission/backend/internal/auth"
+	"github.com/BoFan_CVWO_Submission/backend/internal/register"
 	"github.com/BoFan_CVWO_Submission/backend/internal/makepost"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/cors"
@@ -12,6 +14,7 @@ import (
 type postData map[string][]string
 
 var FRONTENDORIGINS = []string{"http://localhost:3000*"}
+
 
 func Setup() chi.Router {
 
@@ -29,7 +32,18 @@ func Setup() chi.Router {
 		json.NewEncoder(w).Encode(topics)
 	})
 
-	r.Post("/post_form", makepost.MakePost)
+	r.Post("/register", register.RegisterUser)
+
+	// Protected routes; involves database modification
+	r.Group(func(r chi.Router){
+		// Seek, verify and validate JWT tokens
+		r.Use(auth.Verifier())
+
+		// Handle valid / invalid tokens.
+		r.Use(auth.Authenticator())
+
+		r.Post("/post_form", makepost.MakePost)
+	})
 
 	return r
 }

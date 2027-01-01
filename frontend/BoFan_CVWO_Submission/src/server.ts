@@ -1,14 +1,8 @@
+import type { jsonData } from "./types";
+
 const LOCALHOST = "http://localhost:8080/"
 
-export type postData = null | {
-    [key: string]: any;
-}
-
-export function isStringArr(value: unknown): value is string[] {
-    return Array.isArray(value) && value.every((element) => {return typeof element === "string"})
-}
-
-export async function getJSON(path: string): Promise<postData> {
+export async function getJSON(path: string): Promise<jsonData> {
     const url = new URL(LOCALHOST+path)
     try {
         const response = await fetch(url)
@@ -20,7 +14,7 @@ export async function getJSON(path: string): Promise<postData> {
     }
 }
 
-export async function postJSON(path : string, data: postData): Promise<postData | Error>
+export async function postJSON(path : string, data: jsonData): Promise<jsonData | Error>
  {
     const url = new URL(LOCALHOST + path)
     const payload: RequestInit = {

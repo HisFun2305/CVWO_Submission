@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/BoFan_CVWO_Submission/backend/internal/auth"
+	"github.com/BoFan_CVWO_Submission/backend/internal/login"
 	"github.com/BoFan_CVWO_Submission/backend/internal/register"
 	"github.com/BoFan_CVWO_Submission/backend/internal/makepost"
 	"github.com/go-chi/chi/v5"
@@ -34,6 +35,8 @@ func Setup() chi.Router {
 	})
 
 	r.Post("/register", register.RegisterUser)
+
+	r.Post("/login", login.LoginUser)
 
 	// Protected routes; involves database modification
 	r.Group(func(r chi.Router){

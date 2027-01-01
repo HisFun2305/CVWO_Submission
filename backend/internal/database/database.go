@@ -49,11 +49,24 @@ func InsertUser(userdata types.User) ([]byte, error) {
 	err := conn.QueryRow(context.Background(), query,
 		userdata.Username,
 		userdata.Password,
-		0,
+		false,  // Not trusting client data; a new user can never be admin
 		userdata.Time_reg,
 	).Scan(&newUUID)
 	if err != nil{
 		return nil, err
 	}
 	return newUUID, nil
+}
+
+func SelectUser(userdata types.User) (types.User, error) {
+	query := "SELECT userid, username, is_admin, time_reg FROM users WHERE username=$1"
+	var currUser types.User
+	err := conn.QueryRow(context.Background(), query, userdata.Username).Scan(
+		&currUser.Userid,
+		&currUser.Username, 
+		&currUser.Is_admin, 
+		&currUser.Time_reg,
+	)
+	
+	return currUser, err
 }

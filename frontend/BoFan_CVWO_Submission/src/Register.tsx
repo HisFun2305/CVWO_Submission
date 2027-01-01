@@ -1,23 +1,12 @@
 import { useNavigate } from "react-router"
 import { postJSON } from "./server.ts"
-
-type userData = {
-    username: string;
-    time_reg: string;
-    password?: string
-}
-
-function isUserData(value: unknown): value is userData {
-    if (value != null && value instanceof Object) {
-        return value.hasOwnProperty("username") && value.hasOwnProperty("time_reg")
-    }
-    return false
-}
+import type { userData } from "./types.ts"
+import { isUserData } from "./types.ts"
 
 export default function Register() {
 
     let navigate = useNavigate()
-    
+
     async function submitUser(event: React.SubmitEvent<HTMLFormElement>) {
         event.preventDefault()
 
@@ -28,7 +17,8 @@ export default function Register() {
         var formData: userData = {
             "username": username.value,
             "password": password.value,
-            "time_reg": (new Date()).toISOString()
+            "time_reg": (new Date()).toISOString(),
+            "is_admin": false
         }
         
         var userResponse = await postJSON("register", formData)

@@ -1,0 +1,47 @@
+import { useNavigate } from "react-router"
+import { postJSON } from "./server.ts"
+import type { userData } from "./types.ts"
+import { isUserData } from "./types.ts"
+
+export default function Login() {
+
+    let navigate = useNavigate()
+
+    async function submitUser(event: React.SubmitEvent<HTMLFormElement>) {
+        event.preventDefault()
+
+        var username = document.getElementById("username") as HTMLInputElement
+        var password = document.getElementById("password") as HTMLInputElement
+        var errorDiv = document.getElementById("errorOut")
+
+        var formData: userData = {
+            "username": username.value,
+            "password": password.value,
+            "is_admin": false
+        }
+        
+        var userResponse = await postJSON("login", formData)
+        if (userResponse instanceof Error) {
+            if (errorDiv != null){
+                errorDiv.innerText = String(userResponse)
+            }
+            console.error(userResponse)
+            return
+        }
+        console.log(userResponse)
+        if (isUserData(userResponse)) {
+            localStorage.setItem("currentUser", userResponse.username) // TO-DO: pull out into an auth function
+            navigate("/")
+        }
+    }
+
+
+    return <form onSubmit={submitUser}>
+        <label htmlFor="username">Username</label>
+        <input id="username"></input>
+        <label htmlFor="password">Password</label>
+        <input id="password"></input>
+        <button type="submit">submit</button>
+        <div id="errorOut"></div>
+    </form>
+}

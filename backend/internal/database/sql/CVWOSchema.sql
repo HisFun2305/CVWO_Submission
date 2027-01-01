@@ -1,9 +1,16 @@
+DROP TABLE IF EXISTS users CASCADE;
+DROP TABLE IF EXISTS topics CASCADE;
+DROP TABLE IF EXISTS topicadmins CASCADE;
+DROP TABLE IF EXISTS posts CASCADE;
+DROP TABLE IF EXISTS comments CASCADE;
+
+
 CREATE TABLE IF NOT EXISTS users (
     userid		UUID PRIMARY KEY
         DEFAULT gen_random_uuid(),
     username	varchar(32) UNIQUE NOT NULL,
     passwd_hash	TEXT NOT NULL,
-    is_admin    SMALLINT,
+    is_admin    BOOLEAN,
     time_reg    TIMESTAMPTZ
         DEFAULT now()
 );
@@ -11,7 +18,7 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE TABLE IF NOT EXISTS topics (
     topic_name  varchar(32) PRIMARY KEY,
     descrip     TEXT,
-    is_active   SMALLINT
+    is_active   BOOLEAN
 );
 
 CREATE TABLE IF NOT EXISTS topicadmins (

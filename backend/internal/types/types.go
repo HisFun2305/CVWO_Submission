@@ -7,9 +7,11 @@ import (
 )
 
 type User struct{
+	Userid string `json:"userid"`
 	Username string `json:"username"`
 	Password string `json:"password"`
 	Time_reg time.Time `json:"time_reg"`
+	Is_admin bool `json:"is_admin"`
 }
 
 func (u *User) Bind(r *http.Request) error {

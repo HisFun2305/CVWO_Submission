@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"fmt"
 	"net/http"
 	"time"
 
@@ -22,17 +23,23 @@ func Authenticator() func(http.Handler) http.Handler{
 	return jwtauth.Authenticator(TokenAuth)
 }
 
-func AddJWTCookie(w http.ResponseWriter, req *http.Request) {
-	claims := map[string]interface{}{}
+func AddJWTCookie(w http.ResponseWriter, req *http.Request, claims map[string]interface{}) {
 	jwtauth.SetIssuedNow(claims)
 	jwtauth.SetExpiryIn(claims, 24 * time.Hour)
 	_, signed, _ := TokenAuth.Encode(claims)
 
-	dayfromnow := time.Now().Add(24*time.Hour)
+	day := int((24*time.Hour).Seconds())
 
-	http.SetCookie(w, &http.Cookie{
-		Name: "token",
+	authCookie := &http.Cookie{
+		Name: "jwt",
 		Value: signed,
-		Expires: dayfromnow,
-	})
+		MaxAge: day,
+		Path: "/",
+	}
+
+	if err := authCookie.Valid(); (err != nil) {
+		fmt.Println(err.Error())
+	}
+
+	http.SetCookie(w, authCookie)
 }

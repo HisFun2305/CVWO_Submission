@@ -43,16 +43,17 @@ func DBClose() {
 	defer conn.Close(context.Background()) // trigger this on any panic
 }
 
-func InsertUser(userdata types.User) error {
-	query := "INSERT INTO users (username, passwd_hash, is_admin, time_reg)	VALUES ($1, $2, $3, $4)"
-	_, err := conn.Exec(context.Background(), query,
+func InsertUser(userdata types.User) ([]byte, error) {
+	query := "INSERT INTO users (username, passwd_hash, is_admin, time_reg)	VALUES ($1, $2, $3, $4) RETURNING userid"
+	var newUUID []byte
+	err := conn.QueryRow(context.Background(), query,
 		userdata.Username,
 		userdata.Password,
 		0,
 		userdata.Time_reg,
-	)
+	).Scan(&newUUID)
 	if err != nil{
-		return err
+		return nil, err
 	}
-	return nil
+	return newUUID, nil
 }

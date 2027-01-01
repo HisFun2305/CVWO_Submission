@@ -18,7 +18,7 @@ func RegisterUser(w http.ResponseWriter, req *http.Request){
 		return
 	}
 
-	err := database.InsertUser(userdata)
+	newUUID, err := database.InsertUser(userdata)
 	if err != nil {
 		fmt.Println(err.Error())
 		http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -26,7 +26,8 @@ func RegisterUser(w http.ResponseWriter, req *http.Request){
 	}
 
 	render.Status(req, http.StatusCreated)
-	auth.AddJWTCookie(w, req)
+	var claims = map[string]interface{}{"uuid": string(newUUID), "is_admin": false}
+	auth.AddJWTCookie(w, req, claims)
 	render.Render(w, req, NewUserResponse(userdata))
 }
 

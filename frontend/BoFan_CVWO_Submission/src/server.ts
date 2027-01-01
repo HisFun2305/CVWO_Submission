@@ -23,8 +23,9 @@ export async function getJSON(path: string): Promise<postData> {
 export async function postJSON(path : string, data: postData): Promise<postData | Error>
  {
     const url = new URL(LOCALHOST + path)
-    const payload = {
+    const payload: RequestInit = {
         method: "POST",
+        credentials: "include",
         headers: {
             "Content-Type": "application/json",
         },

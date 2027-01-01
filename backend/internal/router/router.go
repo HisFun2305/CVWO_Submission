@@ -13,7 +13,7 @@ import (
 
 type postData map[string][]string
 
-var FRONTENDORIGINS = []string{"http://localhost:3000*"}
+var FRONTENDORIGINS = []string{"http://localhost:3000"}
 
 
 func Setup() chi.Router {
@@ -24,6 +24,7 @@ func Setup() chi.Router {
 		AllowedOrigins: FRONTENDORIGINS,
 		AllowedMethods: []string{"GET", "POST", "DELETE"},
     	AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type"},
+		AllowCredentials: true,
 	}))
 
 	r.Get("/topics", func(w http.ResponseWriter, req *http.Request) {

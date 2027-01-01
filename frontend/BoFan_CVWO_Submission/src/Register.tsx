@@ -17,6 +17,7 @@ function isUserData(value: unknown): value is userData {
 export default function Register() {
 
     let navigate = useNavigate()
+    
     async function submitUser(event: React.SubmitEvent<HTMLFormElement>) {
         event.preventDefault()
 

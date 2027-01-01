@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router"
-import { postJSON } from "./server.ts"
+import { postJSON, UserAuthStateKey } from "./server.ts"
 import type { userData } from "./types.ts"
 import { isUserData } from "./types.ts"
 
@@ -30,7 +30,7 @@ export default function Login() {
         }
         console.log(userResponse)
         if (isUserData(userResponse)) {
-            localStorage.setItem("currentUser", userResponse.username) // TO-DO: pull out into an auth function
+            localStorage.setItem(UserAuthStateKey, userResponse.username) // need to set admin status also
             navigate("/")
         }
     }
@@ -43,5 +43,5 @@ export default function Login() {
         <input id="password"></input>
         <button type="submit">submit</button>
         <div id="errorOut"></div>
-    </form>
+    </form> // TODO: add a redirect button to /register
 }

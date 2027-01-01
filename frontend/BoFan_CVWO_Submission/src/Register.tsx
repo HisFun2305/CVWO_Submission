@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router"
-import { postJSON } from "./server.ts"
+import { postJSON, UserAuthStateKey } from "./server.ts"
 import type { userData } from "./types.ts"
 import { isUserData } from "./types.ts"
 
@@ -31,7 +31,7 @@ export default function Register() {
         }
         console.log(userResponse)
         if (isUserData(userResponse)) {
-            localStorage.setItem("currentUser", userResponse.username) // TO-DO: pull out into an auth function
+            localStorage.setItem(UserAuthStateKey, userResponse.username)
             navigate("/")
         }
     }

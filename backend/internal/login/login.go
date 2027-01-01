@@ -28,9 +28,17 @@ func LoginUser(w http.ResponseWriter, req *http.Request){
 
 	render.Status(req, http.StatusCreated)
 	var claims = map[string]interface{}{"uuid": currUser.Userid, "is_admin": currUser.Is_admin}
-	auth.AddJWTCookie(w, req, claims)
+	auth.AddJWTCookie(w, claims)
 	render.Render(w, req, &types.User{
 		Userid:userdata.Userid,  
 		Username: userdata.Username, 
 		Time_reg: userdata.Time_reg})
+}
+
+func LogoutUser(w http.ResponseWriter, req *http.Request) {
+
+	auth.InvalidateCookie(w)
+
+	render.Render(w, req, &types.Empty{})
+
 }

@@ -25,25 +25,36 @@ func Setup() chi.Router {
 		AllowedOrigins: FRONTENDORIGINS,
 		AllowedMethods: []string{"GET", "POST", "DELETE"},
     	AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type"},
+		ExposedHeaders: []string{auth.IsAuthHeader, auth.ErrorHeader},
 		AllowCredentials: true,
 	}))
 
-	r.Get("/topics", func(w http.ResponseWriter, req *http.Request) {
-		topics := postData{string("topics"): []string{"Anime", "Movies", "Books", "Homework"}}
-		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(topics)
-	})
 
 	r.Post("/register", register.RegisterUser)
 
 	r.Post("/login", login.LoginUser)
 
-	// Protected routes; involves database modification
-	r.Group(func(r chi.Router){
-		// Seek, verify and validate JWT tokens
+	r.Get("/logout", login.LogoutUser)
+
+	// GET requests collected here; Content still visible to unauthenticated users
+	r.Group(func(r chi.Router) {
+		
 		r.Use(auth.Verifier())
 
-		// Handle valid / invalid tokens.
+		r.Use(auth.CheckAuth())
+
+		r.Get("/topics", func(w http.ResponseWriter, req *http.Request) {
+			topics := postData{string("topics"): []string{"Anime", "Movies", "Books", "Homework"}}
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(topics)
+		})
+	})
+
+	// Protected routes; involves database modification
+	r.Group(func(r chi.Router){
+
+		r.Use(auth.Verifier())
+
 		r.Use(auth.Authenticator())
 
 		r.Post("/post_form", makepost.MakePost)

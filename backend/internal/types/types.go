@@ -32,3 +32,9 @@ func (u *User) Bind(r *http.Request) error {
 func (u *User) Render(w http.ResponseWriter, r *http.Request) error {
 	return nil
 }
+
+type Empty struct{}
+
+func (e *Empty) Render(w http.ResponseWriter, r *http.Request) error {
+	return nil
+}

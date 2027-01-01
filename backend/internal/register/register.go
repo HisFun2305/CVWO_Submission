@@ -28,7 +28,7 @@ func RegisterUser(w http.ResponseWriter, req *http.Request){
 	render.Status(req, http.StatusCreated)
 	// Not trusting client data; a new user can never be admin
 	var claims = map[string]interface{}{"uuid": string(newUUID), "is_admin": false}
-	auth.AddJWTCookie(w, req, claims)
+	auth.AddJWTCookie(w, claims)
 	render.Render(w, req, &types.User{
 		Userid:userdata.Userid,  
 		Username: userdata.Username, 

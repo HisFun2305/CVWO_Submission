@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router"
 import { postJSON, UserAuthStateKey } from "./server.ts"
-import type { userData } from "./types.ts"
-import { isUserData } from "./types.ts"
+import type { userData } from "./models.ts"
+import { isJSONErr, isUserData } from "./models.ts"
 
 export default function Register() {
 
@@ -13,6 +13,9 @@ export default function Register() {
         var username = document.getElementById("username") as HTMLInputElement
         var password = document.getElementById("password") as HTMLInputElement
         var errorDiv = document.getElementById("errorOut")
+        if (username === null || password === null || errorDiv === null){
+            console.error("Content not avaliable")
+        }
 
         var formData: userData = {
             "username": username.value,
@@ -21,6 +24,7 @@ export default function Register() {
             "is_admin": false
         }
         
+        // Handle Errors
         var userResponse = await postJSON("register", formData)
         if (userResponse instanceof Error) {
             if (errorDiv != null){
@@ -29,7 +33,20 @@ export default function Register() {
             console.error(userResponse)
             return
         }
-        console.log(userResponse)
+        
+        if (isJSONErr(userResponse)) {
+            if (userResponse.statuscode === 409){
+                if (errorDiv != null){
+                    errorDiv.innerText = "Password or username invalid"
+                }
+            } else {
+                if (errorDiv != null) {
+                    errorDiv.innerText = userResponse.status
+                }
+            }
+        }
+
+        // Valid registration
         if (isUserData(userResponse)) {
             localStorage.setItem(UserAuthStateKey, userResponse.username)
             navigate("/")

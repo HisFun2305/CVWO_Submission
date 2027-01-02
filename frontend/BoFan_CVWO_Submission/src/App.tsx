@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react"
 import { getJSON } from "./server.ts"
-import { isStringArr } from "./types.ts";
+import { isStringArr } from "./models.ts";
 import { Link } from "react-router";
 
 export default function Topiclist() {

@@ -3,34 +3,18 @@ package makepost
 import (
 	"net/http"
 
+	"github.com/BoFan_CVWO_Submission/backend/internal/httperr"
+	"github.com/BoFan_CVWO_Submission/backend/internal/postdat"
 	"github.com/go-chi/render"
 )
 
-// To-Do: error types
-
-// TO-DO: move this to the types file
-type PostData struct {
-	Title string `json:"title"`
-	Author string `json:"author"`
-	Body string `json:"body"`
-}
-
-// pre-proccessing of recieved data. Decode in render.Bind() already 
-// settles decoding into the custom struct
-func (p *PostData) Bind(r *http.Request) error {
-	return nil
-}
-
-// pre-proccessing of data to be sent
-func (p *PostData) Render(w http.ResponseWriter, r *http.Request) error {
-	return nil
-}
 
 func MakePost(w http.ResponseWriter, req *http.Request) {
-	var postdata PostData
+	var postdata postdat.PostData
 	
 	if err := render.Bind(req, &postdata); err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		render.Render(w, req, httperr.ErrInvalidRequest(err))
+		return
 	}
 
 	// db update code eventually goes here
@@ -39,8 +23,8 @@ func MakePost(w http.ResponseWriter, req *http.Request) {
 	render.Render(w, req, NewPostResponse(&postdata))
 }
 
-func NewPostResponse(post *PostData) *PostData {
-	resp := PostData{Title: post.Title, Author: post.Author, Body: post.Body}
+func NewPostResponse(post *postdat.PostData) *postdat.PostData {
+	resp := postdat.PostData{Title: post.Title, Author: post.Author, Body: post.Body}
 
 	return &resp
 }

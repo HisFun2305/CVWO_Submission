@@ -3,12 +3,12 @@ package database
 import (
 	"context"
 	"fmt"
+	_ "embed"
 
+	"github.com/BoFan_CVWO_Submission/backend/internal/env_values"
+	"github.com/BoFan_CVWO_Submission/backend/internal/user"
 	"github.com/jackc/pgx/v5"
-	"github.com/BoFan_CVWO_Submission/backend/internal/types"
-    "github.com/BoFan_CVWO_Submission/backend/internal/env_values"
 )
-import _ "embed"
 
 //go:embed sql/CVWOSchema.sql
 var schema []byte
@@ -43,7 +43,7 @@ func DBClose() {
 	defer conn.Close(context.Background()) // trigger this on any panic
 }
 
-func InsertUser(userdata types.User) ([]byte, error) {
+func InsertUser(userdata user.User) ([]byte, error) {
 	query := "INSERT INTO users (username, passwd_hash, is_admin, time_reg)	VALUES ($1, $2, $3, $4) RETURNING userid"
 	var newUUID []byte
 	err := conn.QueryRow(context.Background(), query,
@@ -58,12 +58,13 @@ func InsertUser(userdata types.User) ([]byte, error) {
 	return newUUID, nil
 }
 
-func SelectUser(userdata types.User) (types.User, error) {
-	query := "SELECT userid, username, is_admin, time_reg FROM users WHERE username=$1"
-	var currUser types.User
+func SelectUser(userdata user.User) (user.User, error) {
+	query := "SELECT userid, username, passwd_hash, is_admin, time_reg FROM users WHERE username=$1"
+	var currUser user.User
 	err := conn.QueryRow(context.Background(), query, userdata.Username).Scan(
 		&currUser.Userid,
-		&currUser.Username, 
+		&currUser.Username,
+		&currUser.Password, 
 		&currUser.Is_admin, 
 		&currUser.Time_reg,
 	)

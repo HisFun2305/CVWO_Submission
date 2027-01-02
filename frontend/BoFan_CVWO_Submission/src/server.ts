@@ -1,12 +1,13 @@
-import type { jsonData } from "./types";
+import type { jsonData } from "./models";
 import { reRenderHeaderHook } from "./Header";
 
 const LOCALHOST = "http://localhost:8080/"
 const IsAuthHeader = "Is-Auth"
 const ErrorHeader = "Error-Out"
 export const UserAuthStateKey = "currentUser"
+export const IsAdminStateKey = "isAdmin"
 
-export async function getJSON(path: string): Promise<jsonData> { // TO-DO: check authentication status; update header accordingly
+export async function getJSON(path: string): Promise<jsonData> { 
     const url = new URL(LOCALHOST+path)
     const options: RequestInit = {
         method: "GET",

@@ -7,6 +7,7 @@ import (
 
 	"github.com/BoFan_CVWO_Submission/backend/internal/env_values"
 	"github.com/go-chi/jwtauth/v5"
+	"github.com/go-chi/render"
 )
 
 var TokenAuth *jwtauth.JWTAuth
@@ -35,21 +36,16 @@ func CheckAuth() func(http.Handler) http.Handler {
 		hfn := func(w http.ResponseWriter, r *http.Request) { 
 			token, claims, err := jwtauth.FromContext(r.Context())
 
+			// Eventually improve this ...maybe
+			// Temporarily inclueds error codes for debugging
 			if err != nil {
-				errorString := fmt.Sprintf(
-					"Status code %d error %s", 
-					http.StatusUnauthorized, 
-					err.Error())
-				setError(errorString, w)
+				render.Status(r, http.StatusUnauthorized)
+				setError(err.Error(), w)
 				setIsAuth(false, w)
 				InvalidateCookie(w)
 
 			} else if token == nil {
-				errorString := fmt.Sprintf(
-					"Status code %d error %s", 
-					http.StatusUnauthorized, 
-					http.StatusText(http.StatusUnauthorized))
-				setError(errorString, w)
+				setError(http.StatusText(http.StatusUnauthorized), w)
 				setIsAuth(false, w)
 				InvalidateCookie(w)
 
@@ -102,7 +98,7 @@ func InvalidateCookie(w http.ResponseWriter) {
 	authCookie := &http.Cookie{
 		Name: "jwt",
 		Value: "",
-		MaxAge: 0,
+		MaxAge: -1,
 		Path: "/",
 	}
 

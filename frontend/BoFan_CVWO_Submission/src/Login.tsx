@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router"
 import { postJSON, UserAuthStateKey } from "./server.ts"
-import type { userData } from "./types.ts"
-import { isUserData } from "./types.ts"
+import type { userData } from "./models.ts"
+import { isJSONErr, isUserData } from "./models.ts"
 
 export default function Login() {
 
@@ -21,6 +21,8 @@ export default function Login() {
         }
         
         var userResponse = await postJSON("login", formData)
+
+        // Handle errors
         if (userResponse instanceof Error) {
             if (errorDiv != null){
                 errorDiv.innerText = String(userResponse)
@@ -28,9 +30,22 @@ export default function Login() {
             console.error(userResponse)
             return
         }
-        console.log(userResponse)
+
+        if (isJSONErr(userResponse)) {
+            if (userResponse.statuscode === 401){
+                if (errorDiv != null){
+                    errorDiv.innerText = "Password or username invalid"
+                }
+            } else {
+                if (errorDiv != null) {
+                    errorDiv.innerText = userResponse.status
+                }
+            }
+        }
+
+        // Valid Login
         if (isUserData(userResponse)) {
-            localStorage.setItem(UserAuthStateKey, userResponse.username) // need to set admin status also
+            localStorage.setItem(UserAuthStateKey, userResponse.username) // TO-DO: need to set admin status also
             navigate("/")
         }
     }
